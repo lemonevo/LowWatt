@@ -51,4 +51,8 @@ cat << 'EOF' > "${APP_BUNDLE}/Contents/Info.plist"
 </plist>
 EOF
 
+# Ad-hoc code signature: Apple Silicon requires at least an ad-hoc signature to run.
+# `-` = ad-hoc (no certificate needed); --timestamp=none avoids a network round-trip in CI.
+codesign --force --deep --sign - --timestamp=none "${APP_BUNDLE}"
+
 echo "Built ${APP_BUNDLE} ($(du -h "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}" | awk '{print $1}'))"

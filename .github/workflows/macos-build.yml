@@ -23,21 +23,24 @@ jobs:
           swift --version
           xcode-select -p
 
-      - name: Build LowWatt.app
+      - name: Build LowWatt.app (ad-hoc signed)
         run: ./build.sh
+
+      - name: Verify ad-hoc signature
+        run: codesign --verify --deep --strict --verbose=2 LowWatt.app
 
       - name: Create DMG
         run: |
           mkdir -p dmg-stage
           cp -R "LowWatt.app" dmg-stage/
           ln -s /Applications dmg-stage/Applications
-          hdiutil create -volname "LowWatt" -srcfolder dmg-stage -ov -format UDZO "LowWatt-unsigned.dmg"
+          hdiutil create -volname "LowWatt" -srcfolder dmg-stage -ov -format UDZO "LowWatt.dmg"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LowWatt-unsigned
-          path: LowWatt-unsigned.dmg
+          name: LowWatt
+          path: LowWatt.dmg
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -45,6 +48,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG_NAME" LowWatt-unsigned.dmg \
+          gh release create "$TAG_NAME" LowWatt.dmg \
             --title "$TAG_NAME" \
             --generate-notes
