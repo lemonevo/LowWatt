@@ -26,15 +26,18 @@ jobs:
       - name: Build LowWatt.app
         run: ./build.sh
 
-      - name: Package app
+      - name: Create DMG
         run: |
-          ditto -c -k --keepParent "LowWatt.app" LowWatt-unsigned.zip
+          mkdir -p dmg-stage
+          cp -R "LowWatt.app" dmg-stage/
+          ln -s /Applications dmg-stage/Applications
+          hdiutil create -volname "LowWatt" -srcfolder dmg-stage -ov -format UDZO "LowWatt-unsigned.dmg"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: LowWatt-unsigned
-          path: LowWatt-unsigned.zip
+          path: LowWatt-unsigned.dmg
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -42,6 +45,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG_NAME" LowWatt-unsigned.zip \
+          gh release create "$TAG_NAME" LowWatt-unsigned.dmg \
             --title "$TAG_NAME" \
             --generate-notes
